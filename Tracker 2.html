@@ -1,0 +1,1321 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;450;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#14171F;
+    --ink-soft:#6B7280;
+    --paper:#F1F2F7;
+    --card:#FFFFFF;
+    --rule:#E3E5EC;
+    --rule-soft:#EEF0F5;
+    --ledger:#4F46E5;
+    --ledger-soft:#ECEBFC;
+    --brass:#F59E0B;
+    --brick:#EF4444;
+  }
+
+  * { box-sizing: border-box; }
+
+  .ledger-root {
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    background: radial-gradient(1100px circle at 50% -12%, #ffffff 0%, var(--paper) 55%);
+    padding: 48px 20px;
+    min-height: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(20,23,31,0.04), 0 20px 44px -26px rgba(20,23,31,0.18);
+    padding: 36px 32px 28px;
+    position: relative;
+    animation: settle 0.5s ease-out;
+  }
+
+  @keyframes settle {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .stamp, .row, .strip-cell, .workout-inset { animation: none !important; transition: none !important; }
+  }
+
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 18px;
+    margin-bottom: 6px;
+  }
+
+  .title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 23px;
+    letter-spacing: -0.01em;
+  }
+
+  .title span { color: var(--ledger); }
+
+  .subtitle {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 5px;
+  }
+
+  .date-block {
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  .date-block .day {
+    font-size: 16px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .column-heads {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brass);
+    padding: 14px 0 6px;
+  }
+
+  .rows { border-top: 1px solid var(--rule-soft); margin-top: 14px; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 4px;
+    margin: 0 -4px;
+    border-bottom: 1px solid var(--rule-soft);
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .row:hover { background: var(--rule-soft); }
+  .row:hover .box { border-color: var(--ledger); }
+
+  .row-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    opacity: 0.55;
+    width: 18px;
+    flex-shrink: 0;
+  }
+
+  .row-label {
+    flex: 1;
+    font-size: 14.5px;
+    font-weight: 450;
+    line-height: 1.35;
+    transition: color 0.15s;
+  }
+
+  .row-time {
+    width: 96px;
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: var(--ink-soft);
+    text-align: right;
+  }
+
+  .schedule-tag {
+    display: block;
+    margin-top: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--brass);
+  }
+
+  .col-item { flex: 1; padding-left: 32px; }
+  .col-time { width: 96px; text-align: right; }
+  .col-status { width: 20px; text-align: center; }
+
+  .row.checked .row-label { color: var(--ink-soft); }
+  .row.checked .row-num { color: var(--ledger); opacity: 1; }
+
+  .box {
+    width: 21px;
+    height: 21px;
+    border: 1.5px solid #C7CBD6;
+    border-radius: 7px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    background: var(--card);
+  }
+
+  .row.checked .box {
+    background: var(--ledger);
+    border-color: var(--ledger);
+    box-shadow: 0 0 0 4px var(--ledger-soft);
+  }
+
+  .box svg {
+    width: 13px;
+    height: 13px;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: all 0.15s;
+  }
+
+  .row.checked .box svg { opacity: 1; transform: scale(1); }
+
+  .summary {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .balance-line { font-family: 'IBM Plex Mono', monospace; flex: 1; }
+
+  .balance-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .balance-value {
+    font-size: 22px;
+    font-weight: 600;
+    margin-top: 4px;
+    color: var(--ink);
+  }
+
+  .balance-value.full { color: var(--ledger); }
+
+  .progress-track {
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--rule-soft);
+    overflow: hidden;
+    max-width: 220px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--ledger);
+    transition: width 0.35s ease;
+  }
+
+  .streak-badge { text-align: right; }
+
+  .streak-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    color: var(--brass);
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .strip { margin-top: 22px; display: flex; gap: 6px; }
+
+  .strip-cell { flex: 1; text-align: center; cursor: pointer; }
+
+  .strip-day {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .strip-box {
+    height: 28px;
+    border-radius: 8px;
+    border: 1.5px solid var(--rule);
+    background: var(--card);
+    position: relative;
+    transition: all 0.15s;
+  }
+
+  .strip-cell.selected .strip-box { border-color: var(--ink); border-width: 2px; }
+  .strip-cell.future { opacity: 0.35; cursor: default; }
+  .strip-box.fill-none { }
+  .strip-box.fill-partial { background: var(--ledger-soft); border-color: var(--ledger-soft); }
+  .strip-box.fill-full { background: var(--ledger); border-color: var(--ledger); }
+  .strip-box.fill-today { box-shadow: inset 0 0 0 2px var(--brass); }
+
+  .stamp {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--ledger-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-4px) scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .stamp.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  .stamp-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ledger);
+    letter-spacing: 0.04em;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .footnote {
+    margin-top: 18px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-soft);
+    opacity: 0.55;
+    text-align: center;
+  }
+
+  .jump-today {
+    display: block;
+    margin: 12px auto 0;
+    background: none;
+    border: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ledger);
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    transition: background 0.15s;
+  }
+  .jump-today:hover { background: var(--ledger-soft); }
+
+  .statement-toggle {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding: 11px 0;
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .statement-toggle:hover { border-color: var(--ledger); color: var(--ledger); background: var(--ledger-soft); }
+
+  .statement-panel {
+    display: none;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .statement-panel.open { display: block; }
+
+  .statement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+
+  .statement-period {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .statement-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+
+  .statement-stats {
+    display: flex;
+    gap: 28px;
+    margin-bottom: 16px;
+  }
+
+  .stat-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 19px;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 13px;
+  }
+
+  .breakdown-row .frac {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  .breakdown-row.weak .frac { color: var(--brick); font-weight: 600; }
+  .breakdown-row.weak span:first-child { color: var(--brick); }
+
+  .loading {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-align: center;
+    padding: 40px;
+  }
+
+  /* ---- Workout sub-ledger (nested in Strength Training row) ---- */
+
+  .expand-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--brass);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 4px 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .expand-btn:hover { border-color: var(--brass); background: rgba(245,158,11,0.08); }
+
+  .workout-inset {
+    padding: 16px 16px 14px;
+    margin: 4px 0 10px;
+    background: var(--ledger-soft);
+    border-radius: 14px;
+    animation: settle 0.3s ease-out;
+    cursor: default;
+    user-select: text;
+  }
+
+  .workout-inset .row {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px 10px;
+    margin: 0 0 6px;
+    border-bottom: none;
+    box-shadow: 0 1px 2px rgba(20,23,31,0.04);
+  }
+  .workout-inset .row:hover { background: var(--card); }
+  .workout-inset .row:last-child { margin-bottom: 0; }
+
+  .wl-week-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .wl-week-label { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.06em; color: var(--ink-soft); }
+  .wl-week-label strong { color: var(--ink); font-weight: 600; }
+  .wl-week-nav { display: flex; gap: 6px; }
+
+  .wl-nav-btn {
+    width: 26px; height: 26px;
+    border: 1.5px solid var(--rule);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink-soft);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .wl-nav-btn:hover:not(:disabled) { border-color: var(--ledger); color: var(--ledger); }
+  .wl-nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .wl-day-tabs { display: flex; gap: 5px; margin-bottom: 4px; }
+
+  .wl-tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border: 1.5px solid var(--rule);
+    border-radius: 9px;
+    background: var(--card);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .wl-tab:hover { border-color: var(--ledger); }
+  .wl-tab.active { background: var(--ledger); border-color: var(--ledger); color: #fff; }
+
+  .wl-week-focus {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink);
+    line-height: 1.5;
+    margin: 10px 0 2px;
+    padding: 8px 10px;
+    background: var(--card);
+    border-radius: 10px;
+    border-left: 3px solid var(--brass);
+  }
+
+  .wl-flank {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    padding: 10px 0;
+  }
+  .wl-flank strong { color: var(--ink); text-transform: uppercase; letter-spacing: 0.06em; font-size: 9px; }
+
+  .wl-ex-row { align-items: flex-start; }
+
+  .wl-row-main { flex: 1; min-width: 0; }
+  .wl-row-name-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .wl-row-name { font-size: 13.5px; font-weight: 500; transition: color 0.15s; }
+  .wl-ex-row.checked .wl-row-name { color: var(--ink-soft); }
+  .wl-row-target { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-soft); white-space: nowrap; }
+  .wl-extraset { color: var(--brass); font-weight: 600; }
+  .wl-row-cue { font-size: 11px; color: var(--ink-soft); font-style: italic; margin-top: 3px; line-height: 1.4; }
+
+  .wl-weight-input {
+    width: 52px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-align: right;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 5px 6px;
+    flex-shrink: 0;
+  }
+  .wl-weight-input:focus { outline: none; border-color: var(--ledger); box-shadow: 0 0 0 3px var(--ledger-soft); }
+  .wl-weight-input::placeholder { color: var(--rule); }
+
+  .wl-mini-summary { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0 2px; }
+
+  .wl-h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 14px 0 6px;
+  }
+  .wl-h4:first-child { margin-top: 0; }
+
+  .wl-tip { font-size: 12px; line-height: 1.55; padding: 5px 0; display: flex; gap: 8px; }
+  .wl-tip .num { font-family: 'IBM Plex Mono', monospace; color: var(--brass); flex-shrink: 0; }
+
+  .meal-textarea {
+    width: 100%;
+    min-height: 60px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 9px 11px;
+    resize: vertical;
+    margin-top: 6px;
+  }
+  .meal-textarea:focus { outline: none; border-color: var(--ledger); box-shadow: 0 0 0 3px var(--ledger-soft); }
+  .meal-textarea::placeholder { color: #A8ADBB; }
+
+  .meal-save-hint {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-soft);
+    opacity: 0.6;
+    margin-top: 4px;
+    text-align: right;
+  }
+</style>
+
+<div class="ledger-root">
+  <div class="card" id="card">
+    <div class="stamp" id="stamp"><div class="stamp-text">DAY<br>COMPLETE</div></div>
+
+    <div class="masthead">
+      <div>
+        <div class="title">ZACH'S <span>DAILY TRACKER</span></div>
+        <div class="subtitle">Discipline &amp; Recomp</div>
+      </div>
+      <div class="date-block">
+        <div id="weekday">—</div>
+        <div class="day" id="datelabel">—</div>
+      </div>
+    </div>
+
+    <div class="rows" id="rows">
+      <div class="loading">Loading today…</div>
+    </div>
+
+    <div class="summary">
+      <div class="balance-line">
+        <div class="balance-label">Today's Progress</div>
+        <div class="balance-value" id="balance">0 / 0</div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="streak-badge">
+        <div class="balance-label">Current Streak</div>
+        <div class="streak-num" id="streak">0 days</div>
+      </div>
+    </div>
+
+    <div class="wl-week-row" id="stripWeekRow">
+      <div class="wl-week-label" id="stripWeekLabel">This week</div>
+      <div class="wl-week-nav">
+        <button class="wl-nav-btn" id="stripPrev">&larr;</button>
+        <button class="wl-nav-btn" id="stripNext">&rarr;</button>
+      </div>
+    </div>
+    <div class="strip" id="strip"></div>
+    <button class="jump-today" id="jumpToday" style="display:none;">↩ back to today</button>
+
+    <button class="statement-toggle" id="statementToggle">View Weekly Summary</button>
+    <div class="statement-panel" id="statementPanel">
+      <div class="statement-header">
+        <span class="statement-period" id="stmtPeriod">—</span>
+        <span class="statement-status" id="stmtStatus">—</span>
+      </div>
+      <div class="statement-stats">
+        <div class="stat-block">
+          <div class="balance-label">Days Complete</div>
+          <div class="stat-value" id="stmtSettled">0/7</div>
+        </div>
+        <div class="stat-block">
+          <div class="balance-label">Avg Completion</div>
+          <div class="stat-value" id="stmtAvg">0%</div>
+        </div>
+      </div>
+      <div class="statement-breakdown" id="stmtBreakdown"></div>
+    </div>
+
+    <div class="footnote">Saves automatically · private to you</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const HABITS = [
+    { id: 'wake',      label: 'Wake up @ 6:00 AM',                        time: '6:00–6:30 AM' },
+    { id: 'training',  label: 'Strength Training Completed',              time: '6:30–7:30 AM' },
+    { id: 'breakfast', label: 'Protein Breakfast & Transition',           time: '7:30–8:15 AM' },
+    { id: 'study',     label: 'CPA Study',                                time: '8:15 AM–1:15 PM' },
+    { id: 'lunch',     label: 'Lunch',                                    time: '1:15–1:45 PM' },
+    { id: 'walk',      label: 'Afternoon Gap',                            time: '1:45–6:00 PM' },
+    { id: 'dinner',    label: 'Dinner',                                   time: '6:00–6:30 PM' },
+    { id: 'screens',   label: 'Evening Gap',                              time: '6:30–9:30 PM' },
+    { id: 'sleep',     label: 'Bed by 10:00 PM',                          time: '9:30–10:00 PM' },
+    { id: 'water',     label: 'Daily Needs',                              time: '' },
+  ];
+  const DAILY_NEEDS_SUBS = [
+    { id: 'water100', label: '100oz Water' },
+    { id: 'multivitamin', label: 'Multivitamin' }
+  ];
+  const MEAL_IDS = ['breakfast', 'lunch', 'dinner'];
+  const MEAL_NAMES = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
+  const SETTLE_THRESHOLD = 0.7;
+  const STORAGE_KEY = 'habit-log';
+  const WORKOUT_STORAGE_KEY = 'workout-subledger-log';
+  const WEEKDAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+  let log = { entries: {} };
+  let wlog = { entries: {}, lastWeek: 1, lastDayType: 'upperA' };
+  let selectedDate = fmt(new Date());
+  const today = fmt(new Date());
+  let workoutExpanded = false;
+  let wlOverviewOpen = false;
+  let dailyExpanded = false;
+  let mealExpanded = {};
+  let stripWeekOffset = 0;
+
+  // ---- Workout program data ----
+  const DAY_TYPES = ['upperA','lowerA','upperB','lowerB'];
+  const DAY_META = {
+    upperA: { tab: 'Upper A', title: 'Upper Body A — Push Focus' },
+    lowerA: { tab: 'Lower A', title: 'Lower Body A' },
+    upperB: { tab: 'Upper B', title: 'Upper Body B — Pull Focus' },
+    lowerB: { tab: 'Lower B', title: 'Lower Body B' }
+  };
+  const WEEK_FOCUS = {
+    1: 'Week 1 focus: learn the movements. Lighter, controlled weight — form over load.',
+    2: 'Week 2 focus: groove the pattern. Same sets, aim for the full rep range each set.',
+    3: 'Week 3 focus: add volume. One extra set on the main lifts — push weight if reps felt easy.',
+    4: 'Week 4 focus: push intensity. Aim to beat Week 1 weights on the main lifts, form staying clean.'
+  };
+  const WARMUP = {
+    upperA: 'Arm circles ×10 each way, band pull-aparts ×15, push-ups ×8, 2 easy sets of today\u2019s first lift.',
+    lowerA: 'Bodyweight squats ×10, leg swings ×10 each way, glute bridges ×12, 2 easy sets of today\u2019s first lift.',
+    upperB: 'Band pull-aparts ×15, arm circles ×10 each way, scap pulls on the bar ×8, 2 easy sets of today\u2019s first lift.',
+    lowerB: 'Bodyweight squats ×10, walking lunges ×6 each leg, glute bridges ×12, 2 easy sets of today\u2019s first lift.'
+  };
+  const COOLDOWN = {
+    upperA: 'Doorway chest stretch, overhead triceps stretch, cross-body shoulder stretch — 30s each side.',
+    lowerA: 'Standing quad stretch, seated hamstring stretch, calf wall stretch — 30s each side.',
+    upperB: 'Lat stretch on the rack, cross-body shoulder stretch, biceps wall stretch — 30s each side.',
+    lowerB: 'Kneeling hip flexor stretch, seated hamstring stretch, calf wall stretch — 30s each side.'
+  };
+  const EXERCISES = {
+    upperA: [
+      { id: 'ua1', name: 'Barbell Bench Press', cue: 'Lower bar to mid-chest, elbows ~45°, drive up without bouncing.', sets: 3, reps: '8–10', rest: '120s', compound: true },
+      { id: 'ua2', name: 'Standing DB Shoulder Press', cue: 'Press dumbbells overhead from shoulder height, ribs down, no arching.', sets: 3, reps: '8–10', rest: '90s', compound: true },
+      { id: 'ua3', name: 'Incline DB Press', cue: '30° incline on the bench, press up and slightly in, control the descent.', sets: 3, reps: '10–12', rest: '75s', compound: false },
+      { id: 'ua4', name: 'Band Triceps Pushdown', cue: 'Anchor band high, elbows pinned to sides, extend fully.', sets: 2, reps: '12–15', rest: '60s', compound: false },
+      { id: 'ua5', name: 'DB Lateral Raise', cue: 'Slight bend in elbows, raise to shoulder height, no swinging.', sets: 2, reps: '15', rest: '45s', compound: false }
+    ],
+    lowerA: [
+      { id: 'la1', name: 'Barbell Back Squat', cue: 'Bar on upper traps, sit hips back and down, knees track toes, chest up.', sets: 3, reps: '8–10', rest: '150s', compound: true },
+      { id: 'la2', name: 'Romanian Deadlift', cue: 'Soft knees, hinge at hips, bar stays close to legs, feel the hamstring stretch.', sets: 3, reps: '8–10', rest: '120s', compound: true },
+      { id: 'la3', name: 'DB Bulgarian Split Squat', cue: 'Rear foot on the bench, lower straight down, front knee stays over ankle.', sets: 3, reps: '10/leg', rest: '90s', compound: false },
+      { id: 'la4', name: 'Band Hip Thrust', cue: 'Upper back on bench, band above knees, drive hips up, squeeze glutes.', sets: 3, reps: '12–15', rest: '60s', compound: false },
+      { id: 'la5', name: 'Standing Calf Raise', cue: 'Full stretch at the bottom, rise onto toes, pause at the top.', sets: 3, reps: '15–20', rest: '45s', compound: false }
+    ],
+    upperB: [
+      { id: 'ub1', name: 'Barbell Bent-Over Row', cue: 'Hinge to ~45°, flat back, pull bar to lower ribs, squeeze shoulder blades.', sets: 3, reps: '8–10', rest: '120s', compound: true },
+      { id: 'ub2', name: 'TRX Inverted Row', cue: 'Walk feet out for an easier angle, pull chest to hands, keep body straight.', sets: 3, reps: '10–12', rest: '90s', compound: true },
+      { id: 'ub3', name: 'DB Bicep Curl', cue: 'Elbows pinned to sides, curl without swinging, control the lowering.', sets: 3, reps: '10–12', rest: '60s', compound: false },
+      { id: 'ub4', name: 'Band Face Pull', cue: 'Pull band to face height, elbows high, squeeze the rear delts.', sets: 2, reps: '15', rest: '60s', compound: false },
+      { id: 'ub5', name: 'TRX / Weighted Plank', cue: 'Straight line head to heels, brace core, breathe steadily.', sets: 3, reps: '30–45s hold', rest: '45s', compound: false }
+    ],
+    lowerB: [
+      { id: 'lb1', name: 'Barbell Front / Goblet Squat', cue: 'Elbows high, torso upright, squat down between the knees.', sets: 3, reps: '8–10', rest: '150s', compound: true },
+      { id: 'lb2', name: 'Conventional Deadlift', cue: 'Bar over midfoot, flat back, push the floor away, hips and shoulders rise together.', sets: 3, reps: '5–6', rest: '150s', compound: true },
+      { id: 'lb3', name: 'DB Walking Lunge', cue: 'Long step, back knee toward the floor, drive through the front heel.', sets: 3, reps: '10/leg', rest: '90s', compound: false },
+      { id: 'lb4', name: 'Band Lateral Walk', cue: 'Band above knees, slight squat, step sideways keeping tension.', sets: 2, reps: '15 steps/side', rest: '45s', compound: false },
+      { id: 'lb5', name: 'Seated Calf Raise', cue: 'Full range, pause at the top squeeze, slow lowering.', sets: 3, reps: '15', rest: '45s', compound: false }
+    ]
+  };
+  const SCHEDULE = [
+    { day: 'Monday', session: 'Upper Body A · 60 min' },
+    { day: 'Tuesday', session: 'Lower Body A · 60 min' },
+    { day: 'Wednesday', session: 'Rest' },
+    { day: 'Thursday', session: 'Upper Body B · 60 min' },
+    { day: 'Friday', session: 'Lower Body B · 60 min' },
+    { day: 'Saturday', session: 'Rest / optional walk' },
+    { day: 'Sunday', session: 'Rest' }
+  ];
+  // index matches Date.getDay(): 0=Sun, 1=Mon, ... 6=Sat
+  const SCHEDULE_DAYTYPE = [null, 'upperA', 'lowerA', null, 'upperB', 'lowerB', null];
+
+  function scheduledWorkoutTitle(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const dt = SCHEDULE_DAYTYPE[d.getDay()];
+    return dt ? DAY_META[dt].title : 'Rest Day';
+  }
+
+  function fmt(d) {
+    const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function addDays(dateStr, n) {
+    const d = new Date(dateStr + 'T00:00:00');
+    d.setDate(d.getDate() + n);
+    return fmt(d);
+  }
+
+  function completionRatio(dateStr) {
+    const e = log.entries[dateStr];
+    if (!e) return 0;
+    const checkedCount = HABITS.filter(h => e[h.id]).length;
+    return checkedCount / HABITS.length;
+  }
+
+  function computeStreak() {
+    let cursor = today;
+    // if today isn't settled yet, don't let it break the streak — start counting from yesterday
+    if (completionRatio(today) < SETTLE_THRESHOLD) {
+      cursor = addDays(today, -1);
+    }
+    let streak = 0;
+    while (completionRatio(cursor) >= SETTLE_THRESHOLD) {
+      streak++;
+      cursor = addDays(cursor, -1);
+    }
+    return streak;
+  }
+
+  async function loadLog() {
+    try {
+      const result = await window.storage.get(STORAGE_KEY, false);
+      if (result && result.value) {
+        log = JSON.parse(result.value);
+        if (!log.entries) log.entries = {};
+      }
+    } catch (e) {
+      log = { entries: {} };
+    }
+  }
+
+  async function saveLog() {
+    try {
+      await window.storage.set(STORAGE_KEY, JSON.stringify(log), false);
+    } catch (e) {
+      console.error('Could not save ledger entry', e);
+    }
+  }
+
+  async function loadWorkoutLog() {
+    try {
+      const result = await window.storage.get(WORKOUT_STORAGE_KEY, false);
+      if (result && result.value) {
+        const parsed = JSON.parse(result.value);
+        wlog = Object.assign({ entries: {}, lastWeek: 1, lastDayType: 'upperA' }, parsed);
+        if (!wlog.entries) wlog.entries = {};
+      }
+    } catch (e) {
+      wlog = { entries: {}, lastWeek: 1, lastDayType: 'upperA' };
+    }
+  }
+
+  async function saveWorkoutLog() {
+    try {
+      await window.storage.set(WORKOUT_STORAGE_KEY, JSON.stringify(wlog), false);
+    } catch (e) {
+      console.error('Could not save workout entry', e);
+    }
+  }
+
+  function ensureEntry(dateStr) {
+    if (!log.entries[dateStr]) log.entries[dateStr] = {};
+    return log.entries[dateStr];
+  }
+
+  function ensureDailySubs(dateStr) {
+    const entry = ensureEntry(dateStr);
+    if (!entry.dailyNeeds) entry.dailyNeeds = {};
+    return entry.dailyNeeds;
+  }
+
+  function renderDailyInset(container, dateStr) {
+    const subs = ensureDailySubs(dateStr);
+    container.innerHTML = `
+      <div class="wl-flank"><strong>Daily Needs Checklist</strong></div>
+      <div class="wl-rows" id="dailySubRows"></div>
+    `;
+    const rowsEl = container.querySelector('#dailySubRows');
+    DAILY_NEEDS_SUBS.forEach((sub, i) => {
+      const checked = !!subs[sub.id];
+      const row = document.createElement('div');
+      row.className = 'row' + (checked ? ' checked' : '');
+      row.innerHTML = `
+        <span class="row-num">${String(i+1).padStart(2,'0')}</span>
+        <span class="row-label">${sub.label}</span>
+        <span class="row-time"></span>
+        <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+      `;
+      row.addEventListener('click', () => toggleDailySub(dateStr, sub.id));
+      rowsEl.appendChild(row);
+    });
+  }
+
+  async function toggleDailySub(dateStr, subId) {
+    const subs = ensureDailySubs(dateStr);
+    subs[subId] = !subs[subId];
+
+    // auto-settle Daily Needs once every sub-item is checked (one-directional, like the workout row)
+    const allDone = DAILY_NEEDS_SUBS.every(sub => subs[sub.id]);
+    if (allDone) {
+      const entry = ensureEntry(dateStr);
+      entry.water = true;
+    }
+
+    render();
+    await saveLog();
+  }
+
+  function ensureMealLog(dateStr) {
+    const entry = ensureEntry(dateStr);
+    if (!entry.meals) entry.meals = {};
+    return entry.meals;
+  }
+
+  function renderMealInset(container, dateStr, mealId) {
+    const meals = ensureMealLog(dateStr);
+    const value = meals[mealId] || '';
+    container.innerHTML = `
+      <div class="wl-flank"><strong>What did you eat — ${MEAL_NAMES[mealId]}</strong></div>
+      <textarea class="meal-textarea" id="mealInput" placeholder="e.g. 4 eggs, oatmeal, black coffee">${value}</textarea>
+      <div class="meal-save-hint">saves when you click away</div>
+    `;
+    const textarea = container.querySelector('#mealInput');
+    textarea.addEventListener('click', (e) => e.stopPropagation());
+    textarea.addEventListener('change', () => saveMealLog(dateStr, mealId, textarea.value));
+  }
+
+  async function saveMealLog(dateStr, mealId, text) {
+    const meals = ensureMealLog(dateStr);
+    meals[mealId] = text;
+    await saveLog();
+  }
+
+  function wlWeekFor(dateStr) {
+    const e = wlog.entries[dateStr];
+    return (e && e.week) || wlog.lastWeek || 1;
+  }
+
+  function wlDayTypeFor(dateStr) {
+    const e = wlog.entries[dateStr];
+    return (e && e.dayType) || wlog.lastDayType || 'upperA';
+  }
+
+  function wlEnsureEntry(dateStr, week, dayType) {
+    if (!wlog.entries[dateStr]) wlog.entries[dateStr] = { week, dayType, ex: {} };
+    const e = wlog.entries[dateStr];
+    e.week = week;
+    e.dayType = dayType;
+    if (!e.ex) e.ex = {};
+    return e;
+  }
+
+  function wlSetsForWeek(ex, week) {
+    return ex.sets + (ex.compound && week >= 3 ? 1 : 0);
+  }
+
+  function buildOverviewPanelHTML() {
+    let html = '<div class="wl-h4">Weekly Schedule</div>';
+    SCHEDULE.forEach(s => {
+      html += `<div class="breakdown-row"><span>${s.day}</span><span class="frac">${s.session}</span></div>`;
+    });
+
+    html += '<div class="wl-h4">Progression Rule</div>';
+    html += '<div class="wl-tip"><span class="num">·</span><span>Weeks 1–2: same sets each week, form first. Chase the low end of the rep range with a weight that leaves 2–3 reps in the tank.</span></div>';
+    html += '<div class="wl-tip"><span class="num">·</span><span>Week 3: add one working set to the two main lifts each day (marked <span class="wl-extraset">+1 set</span> above). Push toward the top of the rep range.</span></div>';
+    html += '<div class="wl-tip"><span class="num">·</span><span>Week 4: keep Week 3\u2019s sets. Aim to beat Week 1\u2019s working weight on the main lifts while reps stay clean.</span></div>';
+
+    html += '<div class="wl-h4">Progress Tracking</div>';
+    html += '<div class="wl-tip"><span class="num">1</span><span>Log your working weight on each main lift every session — that trend line is the real scoreboard.</span></div>';
+    html += '<div class="wl-tip"><span class="num">2</span><span>Weigh in once a week, same morning conditions. Beginner target: roughly 0.25–0.5 lb of gain per week.</span></div>';
+    html += '<div class="wl-tip"><span class="num">3</span><span>Snap a progress photo every 2 weeks. Scale weight is noisy; the mirror and the lifts won\u2019t lie to you.</span></div>';
+
+    html += '<div class="wl-h4">Nutrition</div>';
+    html += '<div class="wl-tip"><span class="num">1</span><span>Protein target: roughly 120–150g/day (about 0.8–1g per lb bodyweight), spread across 3–4 meals.</span></div>';
+    html += '<div class="wl-tip"><span class="num">2</span><span>Run a small surplus — about 250–350 kcal above maintenance — to add muscle without piling on fat.</span></div>';
+    html += '<div class="wl-tip"><span class="num">3</span><span>Build meals around whole-food carbs (rice, oats, potatoes) near training sessions for fuel and recovery.</span></div>';
+    html += '<div class="wl-tip"><span class="num">4</span><span>Your 100oz water target and sleep window above aren\u2019t separate from this — both directly drive recovery and lift numbers.</span></div>';
+
+    html += '<div class="wl-h4">Motivation &amp; Adjustments</div>';
+    html += '<div class="wl-tip"><span class="num">·</span><span>Missed a day? Just resume the rotation — don\u2019t double up the next session to compensate.</span></div>';
+    html += '<div class="wl-tip"><span class="num">·</span><span>Sharp joint pain (not muscle fatigue) on a lift — swap it: squat → goblet squat, deadlift → RDL, bench → incline DB press.</span></div>';
+    html += '<div class="wl-tip"><span class="num">·</span><span>Four beginner sessions a week, done consistently, will outperform six sessions done for two weeks and abandoned. Show up for the easy days.</span></div>';
+
+    return html;
+  }
+
+  function renderWorkoutInset(container, dateStr) {
+    const week = wlWeekFor(dateStr);
+    const dayType = wlDayTypeFor(dateStr);
+    const entry = wlEnsureEntry(dateStr, week, dayType);
+    const exList = EXERCISES[dayType];
+
+    container.innerHTML = `
+      <div class="wl-week-row">
+        <div class="wl-week-label">WEEK <strong>${week}</strong> OF 4</div>
+        <div class="wl-week-nav">
+          <button class="wl-nav-btn" id="wlPrev" ${week<=1?'disabled':''}>&larr;</button>
+          <button class="wl-nav-btn" id="wlNext" ${week>=4?'disabled':''}>&rarr;</button>
+        </div>
+      </div>
+      <div class="wl-day-tabs" id="wlTabs"></div>
+      <div class="wl-week-focus">${WEEK_FOCUS[week]}</div>
+      <div class="wl-flank"><strong>Warm-up</strong><br>${WARMUP[dayType]}</div>
+      <div class="column-heads"><span>${DAY_META[dayType].title}</span><span>Sets · Reps · Rest</span></div>
+      <div class="wl-rows" id="wlExRows"></div>
+      <div class="wl-flank"><strong>Cool-down</strong><br>${COOLDOWN[dayType]}</div>
+      <div class="wl-mini-summary">
+        <span class="balance-label">SESSION PROGRESS</span>
+        <span class="balance-value" id="wlBalanceVal" style="font-size:15px;"></span>
+      </div>
+      <button class="statement-toggle" id="wlOverviewToggle">${wlOverviewOpen ? 'Hide Program Overview' : 'View Program Overview'}</button>
+      <div class="statement-panel ${wlOverviewOpen ? 'open' : ''}" id="wlOverviewPanel"></div>
+    `;
+
+    const tabsEl = container.querySelector('#wlTabs');
+    DAY_TYPES.forEach(dt => {
+      const tab = document.createElement('div');
+      tab.className = 'wl-tab' + (dt === dayType ? ' active' : '');
+      tab.textContent = DAY_META[dt].tab;
+      tab.addEventListener('click', () => {
+        const w = wlWeekFor(dateStr);
+        wlEnsureEntry(dateStr, w, dt);
+        wlog.lastDayType = dt;
+        saveWorkoutLog();
+        render();
+      });
+      tabsEl.appendChild(tab);
+    });
+
+    const exRowsEl = container.querySelector('#wlExRows');
+    exList.forEach((ex, i) => {
+      const logged = entry.ex[ex.id] || {};
+      const checked = !!logged.done;
+      const sets = wlSetsForWeek(ex, week);
+      const extraTag = (ex.compound && week >= 3) ? ' <span class="wl-extraset">+1 set</span>' : '';
+
+      const row = document.createElement('div');
+      row.className = 'row wl-ex-row' + (checked ? ' checked' : '');
+      row.innerHTML = `
+        <span class="row-num">${String(i+1).padStart(2,'0')}</span>
+        <div class="wl-row-main">
+          <div class="wl-row-name-line">
+            <span class="wl-row-name">${ex.name}</span>
+            <span class="wl-row-target">${sets} × ${ex.reps} · rest ${ex.rest}${extraTag}</span>
+          </div>
+          <div class="wl-row-cue">${ex.cue}</div>
+        </div>
+        <input type="text" class="wl-weight-input" placeholder="lb" value="${logged.weight ? logged.weight : ''}" inputmode="decimal">
+        <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+      `;
+      const input = row.querySelector('.wl-weight-input');
+      row.addEventListener('click', () => toggleExerciseWL(dateStr, ex.id));
+      input.addEventListener('click', (e) => e.stopPropagation());
+      input.addEventListener('change', () => saveWeightWL(dateStr, ex.id, input.value));
+      exRowsEl.appendChild(row);
+    });
+
+    const checkedCount = exList.filter(ex => entry.ex[ex.id] && entry.ex[ex.id].done).length;
+    const balEl = container.querySelector('#wlBalanceVal');
+    balEl.textContent = `${checkedCount} / ${exList.length}`;
+    if (checkedCount === exList.length) balEl.classList.add('full');
+
+    container.querySelector('#wlPrev').addEventListener('click', () => changeWeekWL(dateStr, -1));
+    container.querySelector('#wlNext').addEventListener('click', () => changeWeekWL(dateStr, 1));
+
+    const overviewPanel = container.querySelector('#wlOverviewPanel');
+    overviewPanel.innerHTML = buildOverviewPanelHTML();
+    container.querySelector('#wlOverviewToggle').addEventListener('click', () => {
+      wlOverviewOpen = !wlOverviewOpen;
+      render();
+    });
+  }
+
+  async function toggleExerciseWL(dateStr, exId) {
+    const week = wlWeekFor(dateStr);
+    const dayType = wlDayTypeFor(dateStr);
+    const entry = wlEnsureEntry(dateStr, week, dayType);
+    if (!entry.ex[exId]) entry.ex[exId] = {};
+    entry.ex[exId].done = !entry.ex[exId].done;
+    wlog.lastWeek = week;
+    wlog.lastDayType = dayType;
+
+    // if the full session is now logged, auto-settle the Strength Training line item
+    const exList = EXERCISES[dayType];
+    const allDone = exList.every(ex => entry.ex[ex.id] && entry.ex[ex.id].done);
+    if (allDone) {
+      const habitEntry = ensureEntry(dateStr);
+      if (!habitEntry.training) {
+        habitEntry.training = true;
+        await saveLog();
+      }
+    }
+
+    await saveWorkoutLog();
+    render();
+  }
+
+  async function saveWeightWL(dateStr, exId, value) {
+    const week = wlWeekFor(dateStr);
+    const dayType = wlDayTypeFor(dateStr);
+    const entry = wlEnsureEntry(dateStr, week, dayType);
+    if (!entry.ex[exId]) entry.ex[exId] = {};
+    entry.ex[exId].weight = value;
+    wlog.lastWeek = week;
+    wlog.lastDayType = dayType;
+    await saveWorkoutLog();
+  }
+
+  async function changeWeekWL(dateStr, delta) {
+    const w = Math.min(4, Math.max(1, wlWeekFor(dateStr) + delta));
+    const dt = wlDayTypeFor(dateStr);
+    wlEnsureEntry(dateStr, w, dt);
+    wlog.lastWeek = w;
+    await saveWorkoutLog();
+    render();
+  }
+
+  function render() {
+    const d = new Date(selectedDate + 'T00:00:00');
+    document.getElementById('weekday').textContent = WEEKDAYS[d.getDay()];
+    document.getElementById('datelabel').textContent = d.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' });
+
+    const entry = ensureEntry(selectedDate);
+    const rows = document.getElementById('rows');
+    rows.innerHTML = '';
+
+    HABITS.forEach((h, i) => {
+      const checked = !!entry[h.id];
+      const isTraining = h.id === 'training';
+      const isDaily = h.id === 'water';
+      const isMeal = MEAL_IDS.includes(h.id);
+      const row = document.createElement('div');
+      row.className = 'row' + (checked ? ' checked' : '');
+      row.innerHTML = `
+        <span class="row-num">${String(i+1).padStart(2,'0')}</span>
+        <span class="row-label">${h.label}${isTraining ? `<span class="schedule-tag">${scheduledWorkoutTitle(selectedDate)}</span>` : ''}</span>
+        <span class="row-time">${h.time}</span>
+        ${isTraining ? `<button class="expand-btn" id="expandWorkoutBtn">${workoutExpanded ? '▾ hide' : '▸ log'}</button>` : ''}
+        ${isDaily ? `<button class="expand-btn" id="expandDailyBtn">${dailyExpanded ? '▾ hide' : '▸ log'}</button>` : ''}
+        ${isMeal ? `<button class="expand-btn" id="expandMeal_${h.id}">${mealExpanded[h.id] ? '▾ hide' : '▸ log'}</button>` : ''}
+        <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+      `;
+      row.addEventListener('click', () => toggleHabit(h.id));
+      rows.appendChild(row);
+
+      if (isTraining) {
+        const expandBtn = row.querySelector('#expandWorkoutBtn');
+        expandBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          workoutExpanded = !workoutExpanded;
+          render();
+        });
+
+        const inset = document.createElement('div');
+        inset.className = 'workout-inset';
+        inset.addEventListener('click', (e) => e.stopPropagation());
+        if (workoutExpanded) {
+          rows.appendChild(inset);
+          renderWorkoutInset(inset, selectedDate);
+        }
+      }
+
+      if (isDaily) {
+        const expandBtn = row.querySelector('#expandDailyBtn');
+        expandBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dailyExpanded = !dailyExpanded;
+          render();
+        });
+
+        const inset = document.createElement('div');
+        inset.className = 'workout-inset';
+        inset.addEventListener('click', (e) => e.stopPropagation());
+        if (dailyExpanded) {
+          rows.appendChild(inset);
+          renderDailyInset(inset, selectedDate);
+        }
+      }
+
+      if (isMeal) {
+        const expandBtn = row.querySelector(`#expandMeal_${h.id}`);
+        expandBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          mealExpanded[h.id] = !mealExpanded[h.id];
+          render();
+        });
+
+        const inset = document.createElement('div');
+        inset.className = 'workout-inset';
+        inset.addEventListener('click', (e) => e.stopPropagation());
+        if (mealExpanded[h.id]) {
+          rows.appendChild(inset);
+          renderMealInset(inset, selectedDate, h.id);
+        }
+      }
+    });
+
+    const checkedCount = HABITS.filter(h => entry[h.id]).length;
+    const ratio = checkedCount / HABITS.length;
+    const balanceEl = document.getElementById('balance');
+    balanceEl.textContent = `${checkedCount} / ${HABITS.length}`;
+    balanceEl.className = 'balance-value' + (ratio === 1 ? ' full' : '');
+    document.getElementById('progressFill').style.width = `${Math.round(ratio * 100)}%`;
+
+    document.getElementById('streak').textContent = computeStreak() + (computeStreak() === 1 ? ' day' : ' days');
+
+    const stamp = document.getElementById('stamp');
+    if (ratio >= SETTLE_THRESHOLD) stamp.classList.add('show');
+    else stamp.classList.remove('show');
+
+    renderStrip();
+
+    const stmtPanel = document.getElementById('statementPanel');
+    if (stmtPanel && stmtPanel.classList.contains('open')) renderWeeklyStatement();
+
+    const jumpBtn = document.getElementById('jumpToday');
+    jumpBtn.style.display = (selectedDate === today && stripWeekOffset === 0) ? 'none' : 'block';
+  }
+
+  function mondayOf(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const day = d.getDay(); // 0 = Sun ... 6 = Sat
+    const diff = day === 0 ? -6 : 1 - day;
+    return addDays(dateStr, diff);
+  }
+
+  function renderStrip() {
+    const strip = document.getElementById('strip');
+    strip.innerHTML = '';
+    const weekStart = addDays(mondayOf(today), stripWeekOffset * 7);
+    const weekEnd = addDays(weekStart, 6);
+
+    const label = document.getElementById('stripWeekLabel');
+    if (stripWeekOffset === 0) {
+      label.innerHTML = 'THIS WEEK';
+    } else {
+      const startLabel = new Date(weekStart + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const endLabel = new Date(weekEnd + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      label.innerHTML = `${startLabel} – ${endLabel}`;
+    }
+    document.getElementById('stripNext').disabled = stripWeekOffset >= 0;
+
+    for (let i = 0; i <= 6; i++) {
+      const dateStr = addDays(weekStart, i);
+      const isFuture = dateStr > today;
+      const ratio = completionRatio(dateStr);
+      const d = new Date(dateStr + 'T00:00:00');
+
+      let fillClass = 'fill-none';
+      if (!isFuture) {
+        if (ratio >= SETTLE_THRESHOLD) fillClass = 'fill-full';
+        else if (ratio > 0) fillClass = 'fill-partial';
+      }
+
+      const cell = document.createElement('div');
+      cell.className = 'strip-cell'
+        + (dateStr === selectedDate ? ' selected' : '')
+        + (isFuture ? ' future' : '');
+      cell.innerHTML = `
+        <div class="strip-day">${WEEKDAYS[d.getDay()][0]}${dateStr === today ? '·' : ''}</div>
+        <div class="strip-box ${fillClass}${dateStr === today ? ' fill-today' : ''}"></div>
+      `;
+      if (!isFuture) {
+        cell.addEventListener('click', () => { selectedDate = dateStr; workoutExpanded = false; dailyExpanded = false; mealExpanded = {}; render(); });
+      }
+      strip.appendChild(cell);
+    }
+  }
+
+  function changeStripWeek(delta) {
+    stripWeekOffset = Math.min(0, stripWeekOffset + delta);
+    const weekStart = addDays(mondayOf(today), stripWeekOffset * 7);
+    const weekEnd = addDays(weekStart, 6);
+    // land on today if we're back in the current week, otherwise the Monday of the viewed week
+    selectedDate = stripWeekOffset === 0 ? today : weekStart;
+    workoutExpanded = false;
+    dailyExpanded = false;
+    mealExpanded = {};
+    render();
+  }
+
+  function weeklyStats() {
+    const weekStart = addDays(mondayOf(today), stripWeekOffset * 7);
+    const elapsedDates = [];
+    for (let i = 0; i <= 6; i++) {
+      const d = addDays(weekStart, i);
+      if (d <= today) elapsedDates.push(d);
+    }
+    const daysSettled = elapsedDates.filter(d => completionRatio(d) >= SETTLE_THRESHOLD).length;
+    const avgRatio = elapsedDates.length
+      ? elapsedDates.reduce((sum, d) => sum + completionRatio(d), 0) / elapsedDates.length
+      : 0;
+    const perHabit = HABITS.map(h => {
+      const hit = elapsedDates.filter(d => (log.entries[d] || {})[h.id]).length;
+      return { label: h.label, hit, total: elapsedDates.length };
+    });
+    return { weekStart, elapsedDates, daysSettled, avgRatio, perHabit };
+  }
+
+  function renderWeeklyStatement() {
+    const stats = weeklyStats();
+    const weekEnd = addDays(stats.weekStart, 6);
+    const startLabel = new Date(stats.weekStart + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const endLabel = new Date(weekEnd + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+    document.getElementById('stmtPeriod').textContent = `Week of ${startLabel} – ${endLabel}`;
+    const isClosed = stats.elapsedDates.length === 7;
+    document.getElementById('stmtStatus').textContent = isClosed ? 'Complete' : `In progress · day ${stats.elapsedDates.length} of 7`;
+    document.getElementById('stmtSettled').textContent = `${stats.daysSettled}/7`;
+    document.getElementById('stmtAvg').textContent = `${Math.round(stats.avgRatio * 100)}%`;
+
+    const minHit = stats.perHabit.length ? Math.min(...stats.perHabit.map(p => p.hit)) : 0;
+    const breakdown = document.getElementById('stmtBreakdown');
+    breakdown.innerHTML = '';
+    stats.perHabit.forEach(p => {
+      const isWeak = stats.elapsedDates.length >= 3 && p.hit === minHit && p.hit < p.total;
+      const row = document.createElement('div');
+      row.className = 'breakdown-row' + (isWeak ? ' weak' : '');
+      row.innerHTML = `<span>${p.label}</span><span class="frac">${p.hit}/${p.total}</span>`;
+      breakdown.appendChild(row);
+    });
+  }
+
+  async function toggleHabit(id) {
+    const entry = ensureEntry(selectedDate);
+    entry[id] = !entry[id];
+    render();
+    await saveLog();
+  }
+
+  document.getElementById('stripPrev').addEventListener('click', () => changeStripWeek(-1));
+  document.getElementById('stripNext').addEventListener('click', () => changeStripWeek(1));
+
+  document.getElementById('jumpToday').addEventListener('click', () => {
+    selectedDate = today;
+    stripWeekOffset = 0;
+    workoutExpanded = false;
+    dailyExpanded = false;
+    mealExpanded = {};
+    render();
+  });
+
+  document.getElementById('statementToggle').addEventListener('click', () => {
+    const panel = document.getElementById('statementPanel');
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) renderWeeklyStatement();
+  });
+
+  (async function init() {
+    await loadLog();
+    await loadWorkoutLog();
+    render();
+  })();
+})();
+</script>
